@@ -343,6 +343,108 @@ class EnviosOlistTest extends TestCase
         $carrier->collectRates($this->makeRequest());
     }
 
+    public function testDefaultFormatKeepsLabelsCurrentlyShownInProduction(): void
+    {
+        $carrier = $this->makeCarrier($this->activeConfig());
+        $this->stubWeightUnit();
+
+        $jet   = $this->createMock(Method::class);
+        $loggi = $this->createMock(Method::class);
+        $this->rateMethodFactory->method('create')->willReturnOnConsecutiveCalls($jet, $loggi);
+
+        $this->apiClient->method('fetchRates')->willReturn([
+            'rates' => [
+                ['service_name' => 'Olist Envios J&T Express', 'service_code' => 'jet', 'price' => 14.48,
+                 'currency' => 'BRL', 'delivery_days' => 6, 'delivery_date' => '2026-12-22T21:00:00-03:00'],
+                ['service_name' => 'Olist Envios Loggi', 'service_code' => 'loggi', 'price' => 21.18,
+                 'currency' => 'BRL', 'delivery_days' => 5, 'delivery_date' => '2026-12-21T21:00:00-03:00'],
+            ],
+        ]);
+
+        $jet->expects($this->once())->method('setMethodTitle')->with('Olist Envios J&T Express (6 dias úteis)');
+        $jet->expects($this->once())->method('setPrice')->with(14.48);
+        $loggi->expects($this->once())->method('setMethodTitle')->with('Olist Envios Loggi (5 dias úteis)');
+        $loggi->expects($this->once())->method('setPrice')->with(21.18);
+
+        $carrier->collectRates($this->makeRequest());
+    }
+
+    public function testMethodTitleUsesConfiguredFormat(): void
+    {
+        $carrier = $this->makeCarrier($this->activeConfig() + [
+            'method_title_format' => '{servico} - Até {prazo} dia(s) úteis. PRAZO MÁXIMO (produção ou reposição + transporte).',
+        ]);
+        $this->stubWeightUnit();
+
+        $method = $this->createMock(Method::class);
+        $this->rateMethodFactory->method('create')->willReturn($method);
+
+        $this->apiClient->method('fetchRates')->willReturn([
+            'rates' => [['service_code' => 'SEDEX', 'service_name' => 'Olist Envios Correios Sedex', 'price' => 25.0, 'delivery_days' => 3]],
+        ]);
+
+        $method->expects($this->once())->method('setMethodTitle')
+            ->with('Olist Envios Correios Sedex - Até 3 dia(s) úteis. PRAZO MÁXIMO (produção ou reposição + transporte).');
+
+        $carrier->collectRates($this->makeRequest());
+    }
+
+    public function testMethodTitleFormatReplacesDaysPlaceholderWithSingular(): void
+    {
+        $carrier = $this->makeCarrier($this->activeConfig() + [
+            'method_title_format' => '{servico}: entrega em {prazo} {dias}',
+        ]);
+        $this->stubWeightUnit();
+
+        $method = $this->createMock(Method::class);
+        $this->rateMethodFactory->method('create')->willReturn($method);
+
+        $this->apiClient->method('fetchRates')->willReturn([
+            'rates' => [['service_code' => 'SEDEX', 'service_name' => 'Olist Envios Correios Sedex', 'price' => 25.0, 'delivery_days' => 1]],
+        ]);
+
+        $method->expects($this->once())->method('setMethodTitle')
+            ->with('Olist Envios Correios Sedex: entrega em 1 dia útil');
+
+        $carrier->collectRates($this->makeRequest());
+    }
+
+    public function testMethodTitleFallsBackToDefaultFormatWhenConfigIsBlank(): void
+    {
+        $carrier = $this->makeCarrier($this->activeConfig() + ['method_title_format' => '   ']);
+        $this->stubWeightUnit();
+
+        $method = $this->createMock(Method::class);
+        $this->rateMethodFactory->method('create')->willReturn($method);
+
+        $this->apiClient->method('fetchRates')->willReturn([
+            'rates' => [['service_code' => 'SEDEX', 'service_name' => 'Olist Envios Correios Sedex', 'price' => 25.0, 'delivery_days' => 3]],
+        ]);
+
+        $method->expects($this->once())->method('setMethodTitle')->with('Olist Envios Correios Sedex (3 dias úteis)');
+
+        $carrier->collectRates($this->makeRequest());
+    }
+
+    public function testMethodTitleIgnoresConfiguredFormatWhenNoDeliveryDays(): void
+    {
+        $carrier = $this->makeCarrier($this->activeConfig() + [
+            'method_title_format' => '{servico} - Até {prazo} dia(s) úteis.',
+        ]);
+        $this->stubWeightUnit();
+
+        $method = $this->createMock(Method::class);
+        $this->rateMethodFactory->method('create')->willReturn($method);
+
+        $this->apiClient->method('fetchRates')->willReturn([
+            'rates' => [['service_code' => 'SEDEX', 'service_name' => 'Olist Envios Correios Sedex', 'price' => 25.0, 'delivery_days' => 0]],
+        ]);
+
+        $method->expects($this->once())->method('setMethodTitle')->with('Olist Envios Correios Sedex');
+
+        $carrier->collectRates($this->makeRequest());
+    }
+
     public function testMethodTitleFallsBackToDefaultNameWhenMissing(): void
     {
         $carrier = $this->makeCarrier($this->activeConfig());

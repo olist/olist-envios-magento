@@ -46,6 +46,7 @@ Acesse **Lojas → Configuração → Vendas → Métodos de Entrega → Envios 
 |---|---|
 | **Habilitado** | Ativa ou desativa o método de entrega no checkout |
 | **Título** | Nome exibido ao comprador (padrão: "Envios da Olist") |
+| **Formato do nome do frete** | Texto de cada opção de frete com prazo. Placeholders: `{servico}`, `{prazo}`, `{dias}` ("dia útil"/"dias úteis"). Padrão: `{servico} ({prazo} {dias})` → "Olist Envios Correios Sedex (3 dias úteis)". Sem prazo, exibe só o nome do serviço |
 | **Token de integração** | UUID do token obtido no painel do Envios da Olist |
 | **URL da API** | URL base da API — altere apenas para apontar a um ambiente de testes |
 | **Mensagem de erro** | Texto exibido ao comprador quando o cálculo de frete falhar |

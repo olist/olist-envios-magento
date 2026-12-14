@@ -22,6 +22,7 @@ class EnviosOlist extends AbstractCarrier implements CarrierInterface
 
     private const LBS_TO_KG = 0.453592;
     private const DEFAULT_DIMENSION_CM = 10.0;
+    private const DEFAULT_METHOD_TITLE_FORMAT = '{servico} ({prazo} {dias})';
 
     public function __construct(
         ScopeConfigInterface $scopeConfig,
@@ -153,8 +154,6 @@ class EnviosOlist extends AbstractCarrier implements CarrierInterface
 
     /**
      * Converts the API `rates` array into a Magento Result with Method objects.
-     * Appends delivery time to the label as "X dias úteis", matching the
-     * WooCommerce plugin's display convention.
      */
     private function buildResult(array $rates): Result
     {
@@ -168,19 +167,10 @@ class EnviosOlist extends AbstractCarrier implements CarrierInterface
             $price        = (float)  ($rate['price']         ?? 0);
             $deliveryDays = (int)    ($rate['delivery_days'] ?? 0);
 
-            $label = $deliveryDays > 0
-                ? sprintf(
-                    '%s (%d %s)',
-                    $serviceName,
-                    $deliveryDays,
-                    $deliveryDays === 1 ? 'dia útil' : 'dias úteis'
-                )
-                : $serviceName;
-
             $method->setCarrier($this->_code);
             $method->setCarrierTitle((string) $this->getConfigData('title'));
             $method->setMethod($serviceCode);
-            $method->setMethodTitle($label);
+            $method->setMethodTitle($this->formatMethodTitle($serviceName, $deliveryDays));
             $method->setPrice($price);
             $method->setCost($price);
 
@@ -188,6 +178,34 @@ class EnviosOlist extends AbstractCarrier implements CarrierInterface
         }
 
         return $result;
+    }
+
+    /**
+     * Builds the label shown to the buyer for a rate.
+     *
+     * With a delivery time, applies the admin-configured format
+     * (`method_title_format`), replacing {servico}, {prazo} and {dias}.
+     * An empty format falls back to DEFAULT_METHOD_TITLE_FORMAT, which keeps
+     * the original "Olist Envios Correios Sedex (3 dias úteis)" label. Without a delivery
+     * time the label is just the service name, so a format such as
+     * "Até {prazo} dias" never renders without a number.
+     */
+    private function formatMethodTitle(string $serviceName, int $deliveryDays): string
+    {
+        if ($deliveryDays <= 0) {
+            return $serviceName;
+        }
+
+        $format = trim((string) $this->getConfigData('method_title_format'));
+        if ($format === '') {
+            $format = self::DEFAULT_METHOD_TITLE_FORMAT;
+        }
+
+        return strtr($format, [
+            '{servico}' => $serviceName,
+            '{prazo}'   => (string) $deliveryDays,
+            '{dias}'    => $deliveryDays === 1 ? 'dia útil' : 'dias úteis',
+        ]);
     }
 
     /**

@@ -6,6 +6,7 @@
             <olist_envios>
                 <active>1</active>
                 <title>Envios da Olist</title>
+                <method_title_format>{servico} ({prazo} {dias})</method_title_format>
                 <api_url>https://envios-api.olist.com</api_url>
                 <api_token></api_token>
                 <specificerrmsg>Erro ao calcular o frete. Tente novamente.</specificerrmsg>
