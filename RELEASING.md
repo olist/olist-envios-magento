@@ -50,11 +50,17 @@ Seguimos o [versionamento semântico](https://semver.org/lang/pt-BR/) (`MAJOR.MI
 Comandos que o seller (ou o suporte) roda para atualizar o módulo:
 
 ```bash
+php bin/magento maintenance:enable
 composer update olist/envios-magento2
 php bin/magento setup:upgrade
 php bin/magento setup:di:compile
+php bin/magento setup:static-content:deploy
 php bin/magento cache:clean
+php bin/magento maintenance:disable
 ```
+
+- O modo de manutenção evita que os compradores vejam erros enquanto o código gerado é recriado.
+- O `setup:static-content:deploy` só é necessário em lojas em modo de produção: o `setup:upgrade` apaga os arquivos estáticos (CSS/JS), que nesse modo não são recriados automaticamente. Sem idioma informado, o comando gera os arquivos de todos os idiomas usados pela loja.
 
 ## Checklist
 
