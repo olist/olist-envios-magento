@@ -26,26 +26,24 @@ Seguimos o [versionamento semântico](https://semver.org/lang/pt-BR/) (`MAJOR.MI
    make test
    ```
 
-3. **Atualize o `setup_version` em `etc/module.xml`** para a nova versão (sem o `v`, por exemplo `1.1.0`), abra um PR com essa mudança e faça o merge.
-
-4. **Crie a tag no último commit da `main` e envie para o GitHub:**
+3. **Crie a tag no último commit da `main` e envie para o GitHub:**
 
    ```bash
-   git checkout main
-   git pull
-   git tag v1.1.0
-   git push origin v1.1.0
+   git tag v1.2.0
+   git push origin v1.2.0
    ```
 
-5. **Crie o GitHub Release** com as notas geradas a partir dos PRs:
+4. **Crie o GitHub Release** com as notas geradas a partir dos PRs:
 
    ```bash
-   gh release create v1.1.0 --generate-notes
+   gh release create v1.2.0 --generate-notes
    ```
 
    Revise as notas e destaque o que muda para o seller (configurações novas, mudanças de comportamento).
 
-6. **Confira no Packagist** se a nova versão apareceu em https://packagist.org/packages/olist/envios-magento2. Costuma levar poucos minutos.
+5. **Confira no Packagist** se a nova versão apareceu em https://packagist.org/packages/olist/envios-magento2. Costuma levar poucos minutos.
+
+> **Não altere o `setup_version` em `etc/module.xml` a cada release.** Ele só controla os scripts legados de instalação e atualização do banco, que o módulo não usa. Se o número mudar, o Magento bloqueia a loja com *"Please upgrade your database"* até o `setup:upgrade` ser executado, e um seller que esquecer esse comando fica com a loja fora do ar.
 
 ## Atualizando uma loja
 
@@ -62,7 +60,6 @@ php bin/magento cache:clean
 
 - [ ] PRs da versão mergeados na `main`
 - [ ] `make test` passando na `main`
-- [ ] `setup_version` atualizado em `etc/module.xml`
 - [ ] Tag `vX.Y.Z` criada e enviada
 - [ ] GitHub Release criado com as notas revisadas
 - [ ] Versão visível no Packagist
