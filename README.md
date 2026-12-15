@@ -16,12 +16,18 @@ Módulo oficial de fretes para Magento 2. Exibe as opções de frete do Envios d
 ## Instalação via Composer
 
 ```bash
+php bin/magento maintenance:enable
 composer require olist/envios-magento2
 php bin/magento module:enable Olist_Envios
 php bin/magento setup:upgrade
 php bin/magento setup:di:compile
+php bin/magento setup:static-content:deploy
 php bin/magento cache:clean
+php bin/magento maintenance:disable
 ```
+
+- O modo de manutenção evita que os compradores vejam erros durante a instalação.
+- O `setup:static-content:deploy` só é necessário em lojas em modo de produção: o `setup:upgrade` apaga os arquivos estáticos (CSS/JS), que nesse modo não são recriados automaticamente.
 
 ## Instalação manual
 
@@ -30,11 +36,16 @@ php bin/magento cache:clean
 3. Execute os comandos abaixo:
 
 ```bash
+php bin/magento maintenance:enable
 php bin/magento module:enable Olist_Envios
 php bin/magento setup:upgrade
 php bin/magento setup:di:compile
+php bin/magento setup:static-content:deploy
 php bin/magento cache:clean
+php bin/magento maintenance:disable
 ```
+
+As observações sobre o modo de manutenção e o `setup:static-content:deploy` da instalação via Composer também valem aqui.
 
 ---
 
